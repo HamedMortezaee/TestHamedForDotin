@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35825.156
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SecurityManagementDotnet9", "SecurityManagementDotnet9\SecurityManagementDotnet9.csproj", "{9236FE69-AE54-46F2-A3E8-3ECCFEBFC685}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9236FE69-AE54-46F2-A3E8-3ECCFEBFC685}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9236FE69-AE54-46F2-A3E8-3ECCFEBFC685}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9236FE69-AE54-46F2-A3E8-3ECCFEBFC685}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9236FE69-AE54-46F2-A3E8-3ECCFEBFC685}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {AC0449E5-1AA3-4F84-9663-094F5074E881}
+	EndGlobalSection
+EndGlobal
