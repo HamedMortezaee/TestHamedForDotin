@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Component>
+Container(gw, "API Gateway", "YARP")
+Container(video, "Video Service", "ASP.NET Core")
+ContainerQueue(bus, "Event Broker", "Kafka")
+Container_Boundary(play, "Playback Service") {
+  Component(controller, "Playback Controller", "ASP.NET Core")
+  Component(session, "Playback Application Service", "C#")
+  Component(policy, "Playback Access Policy", "C#")
+  Component(client, "Video Service Client", "HttpClient")
+  Component(signer, "CDN Token Generator", "C#")
+  Component(watch, "Watch Event Handler", "C#")
+  Component(publisher, "Watch Event Publisher", "Kafka Client")
+}
+Rel(gw, controller, "Requests playback and progress")
+Rel(controller, session, "Creates session")
+Rel(session, policy, "Checks access")
+Rel(policy, client, "Loads current policy")
+Rel(client, video, "Queries authoritative access", "HTTPS")
+Rel(session, signer, "Creates short-lived scoped grant")
+Rel(controller, watch, "Submits progress")
+Rel(watch, policy, "Validates access")
+Rel(watch, publisher, "Publishes accepted event")
+Rel(publisher, bus, "Writes event", "Kafka")
+SHOW_LEGEND()
+@enduml

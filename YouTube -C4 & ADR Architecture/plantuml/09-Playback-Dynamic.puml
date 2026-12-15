@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Dynamic>
+Person(viewer, "Viewer")
+Container(web, "Web Application", "React")
+Container(gw, "API Gateway", "YARP")
+Container(play, "Playback Service", "ASP.NET Core")
+Container(video, "Video Service", "ASP.NET Core")
+ContainerDb(db, "Video Database", "PostgreSQL")
+System_Ext(cdn, "CDN")
+ContainerDb(storage, "Object Storage", "S3")
+RelIndex(1, viewer, web, "Selects video")
+RelIndex(2, web, gw, "Requests playback session")
+RelIndex(3, gw, play, "Forwards request")
+RelIndex(4, play, video, "Checks current access policy")
+RelIndex(5, video, db, "Reads authoritative state")
+RelIndex(6, video, play, "Returns access decision")
+RelIndex(7, play, gw, "Returns scoped short-lived grant")
+RelIndex(8, gw, web, "Returns manifest and grant")
+RelIndex(9, web, cdn, "Requests manifest and segments")
+RelIndex(10, cdn, storage, "Fetches on cache miss")
+RelIndex(11, cdn, web, "Returns authorized media")
+@enduml

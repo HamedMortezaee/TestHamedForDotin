@@ -1,0 +1,70 @@
+@startuml
+skinparam classAttributeIconSize 0
+package Application {
+ class VideoApplicationService {
+   +PublishAsync(videoId, actorId)
+   +ApplyProcessingResultAsync(result)
+   +DeleteAsync(videoId, actorId)
+ }
+ interface IVideoRepository
+ interface IUnitOfWork
+ interface IOutboxWriter
+ interface IProcessedMessageStore
+ interface IVideoAuthorizationPolicy
+}
+package Domain {
+ class Video {
+   -Id : Guid
+   -OwnerId : Guid
+   -Version : long
+   -Status : VideoStatus
+   -Visibility : VideoVisibility
+   +Publish()
+   +CompleteProcessing()
+   +Delete()
+ }
+ class VideoRendition
+ enum VideoStatus {
+   Uploading
+   Uploaded
+   Processing
+   PendingReview
+   Ready
+   Published
+   Failed
+   Blocked
+   Deleted
+ }
+ enum VideoVisibility {
+   Public
+   Private
+   Unlisted
+ }
+}
+package Infrastructure {
+ class EfVideoRepository
+ class EfUnitOfWork
+ class EfOutboxWriter
+ class EfProcessedMessageStore
+ class VideoAuthorizationPolicy
+ class VideoDbContext
+}
+VideoApplicationService --> Video
+VideoApplicationService --> IVideoRepository
+VideoApplicationService --> IUnitOfWork
+VideoApplicationService --> IOutboxWriter
+VideoApplicationService --> IProcessedMessageStore
+VideoApplicationService --> IVideoAuthorizationPolicy
+Video *-- VideoRendition
+Video --> VideoStatus
+Video --> VideoVisibility
+EfVideoRepository ..|> IVideoRepository
+EfUnitOfWork ..|> IUnitOfWork
+EfOutboxWriter ..|> IOutboxWriter
+EfProcessedMessageStore ..|> IProcessedMessageStore
+VideoAuthorizationPolicy ..|> IVideoAuthorizationPolicy
+EfVideoRepository --> VideoDbContext
+EfUnitOfWork --> VideoDbContext
+EfOutboxWriter --> VideoDbContext
+EfProcessedMessageStore --> VideoDbContext
+@enduml

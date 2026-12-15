@@ -1,0 +1,24 @@
+@startuml
+[*] --> Uploading
+Uploading --> Uploaded : Verified
+Uploading --> Failed : Invalid or expired
+Uploaded --> Processing : Job started
+Processing --> PendingReview : Converted
+Processing --> Failed : Permanent failure
+PendingReview --> Ready : Approved
+PendingReview --> Blocked : Rejected
+Ready --> Published : Publish
+Published --> Blocked : Moderation
+Failed --> Uploading : Restart upload
+Failed --> Processing : Retry valid job
+Blocked --> PendingReview : Appeal accepted
+Uploading --> Deleted
+Uploaded --> Deleted
+Processing --> Deleted
+PendingReview --> Deleted
+Ready --> Deleted
+Published --> Deleted
+Blocked --> Deleted
+Failed --> Deleted
+Deleted --> [*]
+@enduml

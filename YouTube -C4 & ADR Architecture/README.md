@@ -4,6 +4,8 @@
 
 این سند یک طراحی پیشنهادی برای سامانه مشابه YouTube است، نه توصیف معماری داخلی واقعی آن. ظرفیت‌ها، اهداف کیفی و انتخاب فناوری‌ها فرضیات تمرین هستند.
 
+> تصاویر SVG از روی سورس‌های PlantUML با Graphviz (و برای نمودار Sequence با SVG اختصاصی) تولید شده‌اند. موتور PlantUML در محیط موجود نبود؛ بنابراین تصاویر، بازنمایی مدل هستند و خروجی مستقیم یا تست‌شده PlantUML نیستند. فایل‌های `.puml` برای رندر مستقل همراه بسته هستند.
+
 ## فهرست مطالب
 
 1. [تحلیل مسئله](#1-problem)
@@ -143,6 +145,10 @@ Annual Storage = Daily Storage × 365
 
 ### L1 — System Context
 
+![System Context](diagrams/01-SystemContext.svg)
+
+[PlantUML source](plantuml/01-SystemContext.puml)
+
 ```plantuml
 @startuml
 !include <C4/C4_Context>
@@ -172,6 +178,10 @@ SHOW_LEGEND()
 > در Context نباید Controller، Kafka یا Database داخلی نمایش داده شود.
 
 ### L2 — Container
+
+![Container Diagram](diagrams/02-Container.svg)
+
+[PlantUML source](plantuml/02-Container.puml)
 
 ```plantuml
 @startuml
@@ -267,6 +277,10 @@ SHOW_LEGEND()
 
 ### L3 — Video Service
 
+![Video Service Components](diagrams/03-VideoService-Component.svg)
+
+[PlantUML source](plantuml/03-VideoService-Component.puml)
+
 ```plantuml
 @startuml
 !include <C4/C4_Component>
@@ -321,6 +335,10 @@ SHOW_LEGEND()
 
 ### L3 — Transcoding Worker
 
+![Transcoding Worker Components](diagrams/04-TranscodingWorker-Component.svg)
+
+[PlantUML source](plantuml/04-TranscodingWorker-Component.puml)
+
 ```plantuml
 @startuml
 !include <C4/C4_Component>
@@ -356,6 +374,10 @@ SHOW_LEGEND()
 
 ### L3 — Playback Service
 
+![Playback Service Components](diagrams/05-PlaybackService-Component.svg)
+
+[PlantUML source](plantuml/05-PlaybackService-Component.puml)
+
 ```plantuml
 @startuml
 !include <C4/C4_Component>
@@ -386,6 +408,10 @@ SHOW_LEGEND()
 ```
 
 ### L4 — Video Application Service (Code)
+
+![Video Application Service — Code](diagrams/06-VideoService-Code.svg)
+
+[PlantUML source](plantuml/06-VideoService-Code.puml)
 
 ```plantuml
 @startuml
@@ -467,6 +493,10 @@ EfProcessedMessageStore --> VideoDbContext
 
 ### Upload, Processing & Publication
 
+![Upload, Processing and Publication](diagrams/08-Upload-Dynamic.svg)
+
+[PlantUML source](plantuml/08-Upload-Dynamic.puml)
+
 ```plantuml
 @startuml
 !include <C4/C4_Dynamic>
@@ -510,6 +540,10 @@ RelIndex(26, video, bus, "Publishes VideoPublished")
 
 ### Playback
 
+![Playback](diagrams/09-Playback-Dynamic.svg)
+
+[PlantUML source](plantuml/09-Playback-Dynamic.puml)
+
 ```plantuml
 @startuml
 !include <C4/C4_Dynamic>
@@ -536,6 +570,10 @@ RelIndex(11, cdn, web, "Returns authorized media")
 ```
 
 ### Video Lifecycle — State Machine
+
+![Video Lifecycle](diagrams/07-VideoLifecycle.svg)
+
+[PlantUML source](plantuml/07-VideoLifecycle.puml)
 
 ```plantuml
 @startuml
@@ -567,6 +605,10 @@ Deleted --> [*]
 **Business Invariants:** تنها Ready منتشر می‌شود؛ Blocked و Deleted قابل پخش نیستند؛ مالکیت باید کنترل شود؛ نتیجه دیرهنگام Worker نباید ویدئوی حذف‌شده را احیا کند؛ تغییر وضعیت با Optimistic Concurrency و Version محافظت شود.
 
 ### Failure & Recovery — Sequence Diagram
+
+![Processing Failure and Recovery](diagrams/10-ProcessingFailure.svg)
+
+[PlantUML source](plantuml/10-ProcessingFailure.puml)
 
 ```plantuml
 @startuml
@@ -604,6 +646,10 @@ Retry فقط برای خطاهای موقت؛ حداکثر سه تلاش مجد�
 
 <a id="6-deployment"></a>
 ## ۶. Deployment & Scaling
+
+![Production Deployment](diagrams/11-Deployment.svg)
+
+[PlantUML source](plantuml/11-Deployment.puml)
 
 ```plantuml
 @startuml
@@ -698,21 +744,21 @@ Rel(standby, drbus, "Uses after failover")
 
 | ADR | Context / Alternatives | Decision | Consequences / Mitigation |
 |---|---|---|---|
-| 001 — Architecture Style | بار متفاوت اجزا؛ Monolith / Modular Monolith / Microservices | Microservices + Event-Driven | Scaling مستقل؛ پیچیدگی عملیاتی؛ قرارداد، Telemetry و Isolation |
-| 002 — Media Storage | حجم زیاد؛ BLOB / Local Disk / Object Storage | Private Object Storage + PostgreSQL Metadata | ظرفیت بالا؛ عدم تراکنش مشترک؛ Checksum و Reconciliation |
-| 003 — Delivery | 30 Gbps؛ API / Origin / CDN | CDN با Edge Authorization | Latency کمتر؛ هزینه و ابطال دسترسی؛ Grant کوتاه‌عمر و Purge |
-| 004 — Processing | عملیات طولانی؛ Sync / In-process / Durable Worker | Kafka + Independent Worker | پاسخ سریع؛ Eventual Consistency؛ Retry، Lease، DLQ |
-| 005 — Streaming | شبکه متغیر؛ MP4 / DASH / HLS | HLS + ABR | تجربه بهتر؛ Storage و CPU بیشتر؛ Bitrate Ladder مناسب |
-| 006 — Data Ownership | استقلال سرویس؛ Shared DB / DB per Service | Database per Service | Coupling کمتر؛ Query توزیع‌شده؛ API و Read Model |
-| 007 — Security | هویت و مالکیت؛ Custom Auth / Gateway-only / IdP + Policies | OIDC، OAuth2، JWT و Resource Authorization | امنیت بهتر؛ وابستگی IdP؛ MFA، Rotation، Workload Identity |
-| 008 — Reliability | شکست بین DB و Broker؛ Dual Write / Distributed Tx / Outbox | Transactional Outbox + Idempotent Consumer | تحمل تکرار؛ تأخیر و هزینه ذخیره؛ Inbox و Monitoring |
-| 009 — Availability | Single AZ / Multi-AZ / Active-Active | Multi-AZ + Standby DR | تحمل خرابی؛ هزینه و Failover؛ Drill و RTO/RPO |
-| 010 — Caching | بار خواندن؛ No Cache / Local / Redis | Redis Cache-Aside برای Metadata عمومی | کاهش بار؛ داده قدیمی؛ TTL، Invalidation، عدم اعتماد برای مجوز |
-| 011 — Search | SQL Search / Search Engine | OpenSearch | جست‌وجوی بهتر؛ Index Lag؛ Reconciliation و کنترل Visibility |
-| 012 — Observability | Log ساده / Telemetry متمرکز | OpenTelemetry | تشخیص بهتر؛ هزینه؛ Sampling و Redaction |
-| 013 — Privacy | نگهداری دائمی / Retention | Data Minimization + Deletion Workflow | Privacy بهتر؛ حذف توزیع‌شده؛ ثبت وضعیت و سیاست Backup |
-| 014 — Upload | API Upload / Direct Upload | Signed Multipart Upload | کاهش بار API؛ Sessionهای ناقص؛ Expiry و Cleanup |
-| 015 — Portability | Direct Install / OCI Containers | OCI + Kubernetes | حمل‌پذیری نسبی؛ پیچیدگی؛ IaC و Adapter |
+| [001 — Architecture Style](adr/ADR-001-Architecture-Style.md) | بار متفاوت اجزا؛ Monolith / Modular Monolith / Microservices | Microservices + Event-Driven | Scaling مستقل؛ پیچیدگی عملیاتی؛ قرارداد، Telemetry و Isolation |
+| [002 — Media Storage](adr/ADR-002-Media-Storage.md) | حجم زیاد؛ BLOB / Local Disk / Object Storage | Private Object Storage + PostgreSQL Metadata | ظرفیت بالا؛ عدم تراکنش مشترک؛ Checksum و Reconciliation |
+| [003 — Delivery](adr/ADR-003-Delivery.md) | 30 Gbps؛ API / Origin / CDN | CDN با Edge Authorization | Latency کمتر؛ هزینه و ابطال دسترسی؛ Grant کوتاه‌عمر و Purge |
+| [004 — Processing](adr/ADR-004-Processing.md) | عملیات طولانی؛ Sync / In-process / Durable Worker | Kafka + Independent Worker | پاسخ سریع؛ Eventual Consistency؛ Retry، Lease، DLQ |
+| [005 — Streaming](adr/ADR-005-Streaming.md) | شبکه متغیر؛ MP4 / DASH / HLS | HLS + ABR | تجربه بهتر؛ Storage و CPU بیشتر؛ Bitrate Ladder مناسب |
+| [006 — Data Ownership](adr/ADR-006-Data-Ownership.md) | استقلال سرویس؛ Shared DB / DB per Service | Database per Service | Coupling کمتر؛ Query توزیع‌شده؛ API و Read Model |
+| [007 — Security](adr/ADR-007-Security.md) | هویت و مالکیت؛ Custom Auth / Gateway-only / IdP + Policies | OIDC، OAuth2، JWT و Resource Authorization | امنیت بهتر؛ وابستگی IdP؛ MFA، Rotation، Workload Identity |
+| [008 — Reliability](adr/ADR-008-Reliability.md) | شکست بین DB و Broker؛ Dual Write / Distributed Tx / Outbox | Transactional Outbox + Idempotent Consumer | تحمل تکرار؛ تأخیر و هزینه ذخیره؛ Inbox و Monitoring |
+| [009 — Availability](adr/ADR-009-Availability.md) | Single AZ / Multi-AZ / Active-Active | Multi-AZ + Standby DR | تحمل خرابی؛ هزینه و Failover؛ Drill و RTO/RPO |
+| [010 — Caching](adr/ADR-010-Caching.md) | بار خواندن؛ No Cache / Local / Redis | Redis Cache-Aside برای Metadata عمومی | کاهش بار؛ داده قدیمی؛ TTL، Invalidation، عدم اعتماد برای مجوز |
+| [011 — Search](adr/ADR-011-Search.md) | SQL Search / Search Engine | OpenSearch | جست‌وجوی بهتر؛ Index Lag؛ Reconciliation و کنترل Visibility |
+| [012 — Observability](adr/ADR-012-Observability.md) | Log ساده / Telemetry متمرکز | OpenTelemetry | تشخیص بهتر؛ هزینه؛ Sampling و Redaction |
+| [013 — Privacy](adr/ADR-013-Privacy.md) | نگهداری دائمی / Retention | Data Minimization + Deletion Workflow | Privacy بهتر؛ حذف توزیع‌شده؛ ثبت وضعیت و سیاست Backup |
+| [014 — Upload](adr/ADR-014-Upload.md) | API Upload / Direct Upload | Signed Multipart Upload | کاهش بار API؛ Sessionهای ناقص؛ Expiry و Cleanup |
+| [015 — Portability](adr/ADR-015-Portability.md) | Direct Install / OCI Containers | OCI + Kubernetes | حمل‌پذیری نسبی؛ پیچیدگی؛ IaC و Adapter |
 
 ### قالب قابل استفاده مجدد ADR
 

@@ -1,0 +1,30 @@
+@startuml
+!include <C4/C4_Component>
+ContainerQueue(bus, "Event Broker", "Kafka")
+ContainerDb(db, "Processing Job Database", "PostgreSQL")
+ContainerDb(storage, "Object Storage", "S3-Compatible")
+Container_Boundary(worker, "Transcoding Worker") {
+  Component(consumer, "Job Consumer", "Kafka Client")
+  Component(orchestrator, "Processing Orchestrator", "C#")
+  Component(validator, "Media Validator", "FFprobe / Scanner")
+  Component(transcoder, "Video Transcoder", "FFmpeg")
+  Component(packager, "HLS Packager", "FFmpeg")
+  Component(thumbnail, "Thumbnail Generator", "FFmpeg")
+  Component(repo, "Job Repository", "EF Core")
+  Component(adapter, "Storage Adapter", "S3 SDK")
+  Component(outbox, "Result Outbox Publisher", ".NET")
+}
+Rel(bus, consumer, "Delivers jobs")
+Rel(consumer, orchestrator, "Starts or resumes job")
+Rel(orchestrator, repo, "Claims lease and commits result")
+Rel(repo, db, "Reads/writes job and outbox")
+Rel(orchestrator, validator, "Validates media")
+Rel(orchestrator, transcoder, "Converts media")
+Rel(orchestrator, packager, "Packages HLS")
+Rel(orchestrator, thumbnail, "Generates preview")
+Rel(orchestrator, adapter, "Reads source and writes artifacts")
+Rel(adapter, storage, "Reads/writes objects")
+Rel(outbox, db, "Reads pending events")
+Rel(outbox, bus, "Publishes results")
+SHOW_LEGEND()
+@enduml

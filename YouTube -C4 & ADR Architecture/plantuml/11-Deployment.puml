@@ -1,0 +1,72 @@
+@startuml
+!include <C4/C4_Deployment>
+Deployment_Node(device, "Client Device", "Browser / Mobile") {
+ Container(client, "Web / Mobile Application", "React / Flutter")
+}
+Deployment_Node(edge, "Edge Infrastructure", "Global Network") {
+ Container_Ext(cdn, "CDN", "Edge Cache")
+ Container(waf, "WAF / Load Balancer", "HTTPS")
+}
+Deployment_Node(region, "Primary Region", "Cloud") {
+ Deployment_Node(cluster, "Kubernetes Cluster", "Multi-AZ") {
+  Deployment_Node(a, "Availability Zone A", "Node Pool") {
+   Container(gwa, "API Gateway", "YARP")
+   Container(apia, "Business API Replicas", ".NET")
+   Container(wa, "Transcoding Workers", ".NET / FFmpeg")
+  }
+  Deployment_Node(b, "Availability Zone B", "Node Pool") {
+   Container(gwb, "API Gateway", "YARP")
+   Container(apib, "Business API Replicas", ".NET")
+   Container(wb, "Transcoding Workers", ".NET / FFmpeg")
+  }
+ }
+ Deployment_Node(data, "Data Infrastructure", "Multi-AZ / quorum across failure domains") {
+  ContainerDb(db, "Service Databases", "PostgreSQL HA")
+  ContainerQueue(bus, "Event Broker", "Kafka")
+  ContainerDb(storage, "Object Storage", "S3")
+  ContainerDb(cache, "Distributed Cache", "Redis")
+  ContainerDb(index, "Search Index", "OpenSearch")
+  Container(obs, "Observability Platform", "OpenTelemetry Stack")
+ }
+}
+Deployment_Node(dr, "Secondary Region", "Disaster Recovery") {
+ ContainerDb(drdb, "Database Replicas / Backups", "PostgreSQL")
+ ContainerDb(drstorage, "Replicated Media", "S3")
+ ContainerQueue(drbus, "Event Recovery Infrastructure", "Kafka")
+ Container(standby, "Standby Applications", ".NET")
+}
+Rel(client, waf, "API calls", "HTTPS")
+Rel(client, cdn, "Streams", "HTTPS")
+Rel(client, storage, "Direct signed uploads", "HTTPS")
+Rel(waf, gwa, "Routes")
+Rel(waf, gwb, "Routes")
+Rel(gwa, apia, "Routes")
+Rel(gwb, apib, "Routes")
+Rel(apia, db, "Accesses owned databases")
+Rel(apib, db, "Accesses owned databases")
+Rel(apia, bus, "Produces/consumes")
+Rel(apib, bus, "Produces/consumes")
+Rel(apia, cache, "Caches public metadata")
+Rel(apib, cache, "Caches public metadata")
+Rel(apia, index, "Searches")
+Rel(apib, index, "Searches")
+Rel(apia, storage, "Manages uploads")
+Rel(apib, storage, "Manages uploads")
+Rel(wa, bus, "Processes jobs")
+Rel(wb, bus, "Processes jobs")
+Rel(wa, db, "Tracks jobs")
+Rel(wb, db, "Tracks jobs")
+Rel(wa, storage, "Processes media")
+Rel(wb, storage, "Processes media")
+Rel(cdn, storage, "Fetches protected origin")
+Rel(apia, obs, "Exports telemetry")
+Rel(apib, obs, "Exports telemetry")
+Rel(wa, obs, "Exports telemetry")
+Rel(wb, obs, "Exports telemetry")
+Rel(db, drdb, "Replicates")
+Rel(storage, drstorage, "Replicates")
+Rel(bus, drbus, "Replicates selected events")
+Rel(standby, drdb, "Uses after failover")
+Rel(standby, drstorage, "Uses after failover")
+Rel(standby, drbus, "Uses after failover")
+@enduml

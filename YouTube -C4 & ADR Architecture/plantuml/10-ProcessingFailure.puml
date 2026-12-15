@@ -1,0 +1,29 @@
+@startuml
+participant Consumer
+participant Worker
+ database "Job Database" as DB
+participant FFmpeg
+participant "Outbox Publisher" as Outbox
+queue "Event Broker" as Bus
+Consumer -> Worker : Deliver job
+Worker -> DB : Claim job with lease and fencing token
+alt Already completed
+  Worker --> Consumer : Acknowledge duplicate
+else Claim successful
+  Worker -> FFmpeg : Process media
+  alt Success
+    Worker -> DB : Commit result + outbox if lease valid
+    Worker --> Consumer : Acknowledge after commit
+  else Transient failure
+    Worker -> DB : Commit retry state + outbox
+    Worker --> Consumer : Acknowledge after commit
+  else Permanent failure or retries exhausted
+    Worker -> DB : Commit failure + outbox
+    Worker --> Consumer : Acknowledge after commit
+  end
+else Another worker owns job
+  Worker --> Consumer : Defer according to retry policy
+end
+Outbox -> DB : Read committed events
+Outbox -> Bus : Publish result or retry / DLQ event
+@enduml

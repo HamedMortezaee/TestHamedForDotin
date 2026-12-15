@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Context>
+Person(guest, "Guest")
+Person(user, "Registered User")
+Person(creator, "Content Creator")
+Person(mod, "Moderator")
+Person(admin, "Administrator")
+System(platform, "Video Platform", "Upload, discover and watch videos")
+System_Ext(idp, "Identity Provider")
+System_Ext(cdn, "CDN")
+System_Ext(notify, "Notification Provider")
+Rel(guest, platform, "Searches and watches", "HTTPS")
+Rel(user, platform, "Watches and interacts", "HTTPS")
+Rel(creator, platform, "Uploads and manages", "HTTPS")
+Rel(mod, platform, "Reviews content", "HTTPS")
+Rel(admin, platform, "Manages platform", "HTTPS")
+Rel(platform, idp, "Uses identity services", "OIDC")
+Rel(platform, cdn, "Provides media origin and access policy")
+Rel(guest, cdn, "Streams public media", "HTTPS")
+Rel(user, cdn, "Streams authorized media", "HTTPS")
+Rel(platform, notify, "Sends notifications", "HTTPS")
+SHOW_LEGEND()
+@enduml
