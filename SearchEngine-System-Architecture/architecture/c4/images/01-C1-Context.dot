@@ -1,0 +1,14 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad="0.35", nodesep="0.4", ranksep="0.65", splines=polyline, fontname="DejaVu Sans", fontsize=22, labelloc=t, label="C1 | Search Engine — System Context"];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.12", color="#708398"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#526477", arrowsize=.7];
+user [label="Search User\n[Person]", fillcolor="#16456c", fontcolor="white"];
+admin [label="Administrator\n[Person]", fillcolor="#16456c", fontcolor="white"];
+sys [label="Search Engine\n[Software System]\nCrawl, index and search public web", fillcolor="#2869a8", fontcolor="white"];
+web [label="Public Websites\n[External System]", fillcolor="#626e7b", fontcolor="white"];
+idp [label="Identity Provider\n[External System]", fillcolor="#626e7b", fontcolor="white"];
+user -> sys [label="Search / HTTPS"];
+admin -> sys [label="Manage / HTTPS"];
+sys -> web [label="Fetch pages / HTTP(S)"];
+sys -> idp [label="Admin identity / OIDC"];
+}

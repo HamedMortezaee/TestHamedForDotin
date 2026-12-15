@@ -1,0 +1,31 @@
+@startuml
+title 03-SearchAPI-Component
+!include <C4/C4_Component>
+System_Ext(gw, "API Gateway")
+ContainerDb(redis, "Redis", "Redis")
+ContainerDb(os, "OpenSearch", "OpenSearch")
+Container_Boundary(boundary, "Search API Container") {
+Component(endpoint, "Search Endpoint", "C#")
+Component(validator, "Query Validator", "C#")
+Component(orchestrator, "Search Orchestrator", "C#")
+Component(query, "Query Processor", "C#")
+Component(cache, "Cache Adapter", "C#")
+Component(adapter, "Index Adapter", "C#")
+Component(ranking, "Ranking Component", "C#")
+Component(suggest, "Suggestion Component", "C#")
+Component(mapper, "Result Mapper", "C#")
+}
+Rel(gw, endpoint, "HTTPS")
+Rel(endpoint, validator, "Validate")
+Rel(endpoint, orchestrator, "Execute")
+Rel(orchestrator, query, "Normalize")
+Rel(orchestrator, cache, "Lookup")
+Rel(orchestrator, adapter, "Retrieve")
+Rel(orchestrator, ranking, "Rerank")
+Rel(orchestrator, suggest, "Suggest")
+Rel(orchestrator, mapper, "Map DTO")
+Rel(suggest, adapter, "Terms")
+Rel(cache, redis, "Read / write")
+Rel(adapter, os, "Query")
+SHOW_LEGEND()
+@enduml

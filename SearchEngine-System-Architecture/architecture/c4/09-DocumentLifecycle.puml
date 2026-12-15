@@ -1,0 +1,15 @@
+@startuml
+title 09-DocumentLifecycle
+[*] --> Discovered
+Discovered --> Scheduled
+Scheduled --> Fetching
+Fetching --> Fetched : success
+Fetching --> Scheduled : retry / lease expiry
+Fetching --> Blocked : policy denied
+Fetched --> Processed
+Processed --> Indexed : versioned write
+Processed --> Removed : noindex
+Indexed --> Scheduled : recrawl
+Indexed --> Removed : deletion request
+Removed --> [*]
+@enduml

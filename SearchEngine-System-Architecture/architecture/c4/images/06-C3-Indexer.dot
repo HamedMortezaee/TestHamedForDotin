@@ -1,0 +1,34 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad="0.35", nodesep="0.4", ranksep="0.65", splines=polyline, fontname="DejaVu Sans", fontsize=22, labelloc=t, label="C3 | Indexing Worker — Components"];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.12", color="#708398"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#526477", arrowsize=.7];
+kafka [label="Kafka", fillcolor="#16766f", fontcolor="white", shape=cylinder];
+pg [label="PostgreSQL", fillcolor="#16766f", fontcolor="white", shape=cylinder];
+storage [label="Object Storage", fillcolor="#16766f", fontcolor="white", shape=cylinder];
+os [label="OpenSearch", fillcolor="#16766f", fontcolor="white", shape=cylinder];
+subgraph cluster_system { label="Indexing Worker Container"; style="rounded,dashed"; color="#91a4b8"; fontname="DejaVu Sans"; fontsize=14;
+consumer [label="Event Consumer\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+coord [label="Index Coordinator\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+guard [label="Version Guard\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+builder [label="Document Builder\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+writer [label="Bulk Index Writer\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+remove [label="Removal Handler\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+life [label="Index Lifecycle Manager\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+fail [label="Failure Handler\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+}
+consumer -> kafka [label="Consume"];
+consumer -> coord [label="Execute"];
+coord -> guard [label=""];
+coord -> builder [label=""];
+coord -> writer [label=""];
+coord -> remove [label=""];
+coord -> life [label=""];
+coord -> fail [label=""];
+guard -> pg [label="Check version"];
+builder -> storage [label="Read"];
+writer -> os [label="Versioned upsert"];
+writer -> pg [label="Confirm"];
+remove -> os [label="Tombstone"];
+life -> os [label="Aliases"];
+fail -> kafka [label="Retry / DLQ"];
+}

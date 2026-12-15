@@ -1,0 +1,24 @@
+@startuml
+title 10-Search-Dynamic
+actor User
+participant "Search UI" as UI
+participant Gateway
+participant "Search API" as API
+database Redis
+database OpenSearch
+User -> UI : query
+UI -> Gateway : GET /api/search
+Gateway -> API : validated route
+API -> Redis : lookup
+alt hit
+Redis --> API : cached results
+else miss or unavailable
+API -> OpenSearch : bounded query
+OpenSearch --> API : candidates
+API -> API : rerank and map
+API -> Redis : cache with TTL
+end
+API --> Gateway : response
+Gateway --> UI : results
+UI --> User : render
+@enduml

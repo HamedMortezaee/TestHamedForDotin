@@ -1,0 +1,36 @@
+@startuml
+title 07-SearchOrchestrator-Code
+class "SearchOrchestrator" as root {
++ SearchAsync(request, ct)
+}
+interface "IQueryProcessor" as i0 {
++ Normalize(request)
+}
+class "QueryProcessor" as c0
+interface "ISearchCache" as i1 {
++ GetAsync / SetAsync
+}
+class "RedisSearchCache" as c1
+interface "ISearchIndex" as i2 {
++ SearchAsync(query, ct)
+}
+class "OpenSearchAdapter" as c2
+interface "IResultRanker" as i3 {
++ Rank(candidates, query)
+}
+class "RelevanceRanker" as c3
+interface "IResultMapper" as i4 {
++ Map(candidates)
+}
+class "SearchResultMapper" as c4
+root --> i0
+c0 ..|> i0
+root --> i1
+c1 ..|> i1
+root --> i2
+c2 ..|> i2
+root --> i3
+c3 ..|> i3
+root --> i4
+c4 ..|> i4
+@enduml

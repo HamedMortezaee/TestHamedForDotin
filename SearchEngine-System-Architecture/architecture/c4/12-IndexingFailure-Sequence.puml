@@ -1,0 +1,20 @@
+@startuml
+title 12-IndexingFailure-Sequence
+queue Kafka
+participant Indexer
+database OpenSearch
+database PostgreSQL
+Kafka -> Indexer : document event
+Indexer -> OpenSearch : versioned upsert
+alt successful
+Indexer -> PostgreSQL : record version
+Indexer -> Kafka : commit offset
+else transient error
+Indexer -> Indexer : bounded retry + jitter
+Indexer -> Kafka : durable retry / DLQ handoff
+Kafka --> Indexer : acknowledgement
+Indexer -> Kafka : commit offset
+else obsolete version
+Indexer -> Kafka : commit offset safely
+end
+@enduml

@@ -1,0 +1,14 @@
+@startuml
+title 01-SystemContext
+!include <C4/C4_Context>
+Person(user, "Search User")
+Person(admin, "Administrator")
+System(sys, "Search Engine")
+System_Ext(web, "Public Websites")
+System_Ext(idp, "Identity Provider")
+Rel(user, sys, "Search / HTTPS")
+Rel(admin, sys, "Manage / HTTPS")
+Rel(sys, web, "Fetch pages / HTTP(S)")
+Rel(sys, idp, "Admin identity / OIDC")
+SHOW_LEGEND()
+@enduml

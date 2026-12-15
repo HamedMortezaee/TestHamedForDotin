@@ -1,0 +1,42 @@
+@startuml
+title 08-CrawlCoordinator-Code
+class "CrawlCoordinator" as root {
++ ExecuteAsync(job, ct)
+}
+interface "IUrlSecurityValidator" as i0 {
++ ValidateAsync(url)
+}
+class "UrlSecurityValidator" as c0
+interface "IRobotsPolicy" as i1 {
++ IsAllowedAsync(url)
+}
+class "RobotsPolicy" as c1
+interface "IDomainRateLimiter" as i2 {
++ AcquireAsync(domain, ct)
+}
+class "DistributedDomainRateLimiter" as c2
+interface "IHttpPageFetcher" as i3 {
++ FetchAsync(destination, ct)
+}
+class "SecureHttpPageFetcher" as c3
+interface "IRawDocumentStore" as i4 {
++ SaveAsync(page)
+}
+class "ObjectStorageRepository" as c4
+interface "ICrawlStateRepository" as i5 {
++ CompleteWithOutboxAsync
+}
+class "PostgresCrawlStateRepository" as c5
+root --> i0
+c0 ..|> i0
+root --> i1
+c1 ..|> i1
+root --> i2
+c2 ..|> i2
+root --> i3
+c3 ..|> i3
+root --> i4
+c4 ..|> i4
+root --> i5
+c5 ..|> i5
+@enduml

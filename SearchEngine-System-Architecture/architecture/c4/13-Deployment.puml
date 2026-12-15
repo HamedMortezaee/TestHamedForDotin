@@ -1,0 +1,46 @@
+@startuml
+title 13-Deployment
+actor User
+cloud Internet as Web
+node "Edge" {
+  component "WAF / LB" as LB
+  component "Gateway replicas" as GW
+  component "Egress proxy" as Egress
+}
+node "Multi-AZ Kubernetes" {
+  component "UI replicas" as UI
+  component "Search API replicas" as API
+  component "Admin API" as Admin
+  component "Scheduler / Crawler / Processor / Indexer" as Workers
+  component "OpenTelemetry" as OTel
+}
+node "Multi-AZ Data" {
+  database OpenSearch as OS
+  database PostgreSQL as PG
+  database Redis
+  queue Kafka
+  database "Object Storage" as S3
+}
+cloud "Backup / DR" as DR
+User --> LB
+LB --> UI
+LB --> GW
+UI ..> GW
+GW --> API
+GW --> Admin
+API --> OS
+API --> Redis
+Admin --> PG
+Admin --> Kafka
+Workers --> Kafka
+Workers --> PG
+Workers --> S3
+Workers --> OS
+Workers --> Egress
+Egress --> Web
+API ..> OTel
+Workers ..> OTel
+PG --> DR
+OS --> DR
+S3 --> DR
+@enduml

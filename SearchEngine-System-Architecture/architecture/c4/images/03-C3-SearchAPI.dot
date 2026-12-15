@@ -1,0 +1,31 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad="0.35", nodesep="0.4", ranksep="0.65", splines=polyline, fontname="DejaVu Sans", fontsize=22, labelloc=t, label="C3 | Search API — Components"];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.12", color="#708398"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#526477", arrowsize=.7];
+gw [label="API Gateway", fillcolor="#626e7b", fontcolor="white"];
+redis [label="Redis", fillcolor="#16766f", fontcolor="white", shape=cylinder];
+os [label="OpenSearch", fillcolor="#16766f", fontcolor="white", shape=cylinder];
+subgraph cluster_system { label="Search API Container"; style="rounded,dashed"; color="#91a4b8"; fontname="DejaVu Sans"; fontsize=14;
+endpoint [label="Search Endpoint\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+validator [label="Query Validator\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+orchestrator [label="Search Orchestrator\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+query [label="Query Processor\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+cache [label="Cache Adapter\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+adapter [label="Index Adapter\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+ranking [label="Ranking Component\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+suggest [label="Suggestion Component\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+mapper [label="Result Mapper\n[C# Component]", fillcolor="#dcebf7", fontcolor="#20384c"];
+}
+gw -> endpoint [label="HTTPS"];
+endpoint -> validator [label="Validate"];
+endpoint -> orchestrator [label="Execute"];
+orchestrator -> query [label="Normalize"];
+orchestrator -> cache [label="Lookup"];
+orchestrator -> adapter [label="Retrieve"];
+orchestrator -> ranking [label="Rerank"];
+orchestrator -> suggest [label="Suggest"];
+orchestrator -> mapper [label="Map DTO"];
+suggest -> adapter [label="Terms"];
+cache -> redis [label="Read / write"];
+adapter -> os [label="Query"];
+}

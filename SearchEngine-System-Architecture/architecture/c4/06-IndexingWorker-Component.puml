@@ -1,0 +1,34 @@
+@startuml
+title 06-IndexingWorker-Component
+!include <C4/C4_Component>
+ContainerQueue(kafka, "Kafka", "Kafka")
+ContainerDb(pg, "PostgreSQL", "PostgreSQL")
+ContainerDb(storage, "Object Storage", "Object Storage")
+ContainerDb(os, "OpenSearch", "OpenSearch")
+Container_Boundary(boundary, "Indexing Worker Container") {
+Component(consumer, "Event Consumer", "C#")
+Component(coord, "Index Coordinator", "C#")
+Component(guard, "Version Guard", "C#")
+Component(builder, "Document Builder", "C#")
+Component(writer, "Bulk Index Writer", "C#")
+Component(remove, "Removal Handler", "C#")
+Component(life, "Index Lifecycle Manager", "C#")
+Component(fail, "Failure Handler", "C#")
+}
+Rel(consumer, kafka, "Consume")
+Rel(consumer, coord, "Execute")
+Rel(coord, guard, "Uses")
+Rel(coord, builder, "Uses")
+Rel(coord, writer, "Uses")
+Rel(coord, remove, "Uses")
+Rel(coord, life, "Uses")
+Rel(coord, fail, "Uses")
+Rel(guard, pg, "Check version")
+Rel(builder, storage, "Read")
+Rel(writer, os, "Versioned upsert")
+Rel(writer, pg, "Confirm")
+Rel(remove, os, "Tombstone")
+Rel(life, os, "Aliases")
+Rel(fail, kafka, "Retry / DLQ")
+SHOW_LEGEND()
+@enduml

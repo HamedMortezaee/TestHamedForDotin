@@ -1,0 +1,38 @@
+@startuml
+title 05-ContentProcessor-Component
+!include <C4/C4_Component>
+ContainerQueue(kafka, "Kafka", "Kafka")
+ContainerDb(pg, "PostgreSQL", "PostgreSQL")
+ContainerDb(storage, "Object Storage", "Object Storage")
+Container_Boundary(boundary, "Content Processor Container") {
+Component(consumer, "Event Consumer", "C#")
+Component(pipe, "Processing Pipeline", "C#")
+Component(parse, "HTML Parser", "C#")
+Component(extract, "Content Extractor", "C#")
+Component(normalize, "Text Normalizer", "C#")
+Component(lang, "Language Detector", "C#")
+Component(dedup, "Duplicate Detector", "C#")
+Component(links, "Link Extractor", "C#")
+Component(policy, "Content Policy Validator", "C#")
+Component(repo, "Processed Repository", "C#")
+Component(state, "State and Outbox", "C#")
+}
+Rel(consumer, kafka, "Consume")
+Rel(consumer, pipe, "Execute")
+Rel(pipe, parse, "Uses")
+Rel(pipe, extract, "Uses")
+Rel(pipe, normalize, "Uses")
+Rel(pipe, lang, "Uses")
+Rel(pipe, dedup, "Uses")
+Rel(pipe, links, "Uses")
+Rel(pipe, policy, "Uses")
+Rel(pipe, repo, "Uses")
+Rel(pipe, state, "Uses")
+Rel(pipe, storage, "Read raw")
+Rel(dedup, pg, "Fingerprints")
+Rel(links, pg, "Discover URLs")
+Rel(repo, storage, "Write")
+Rel(state, pg, "Commit")
+Rel(state, kafka, "Relay")
+SHOW_LEGEND()
+@enduml

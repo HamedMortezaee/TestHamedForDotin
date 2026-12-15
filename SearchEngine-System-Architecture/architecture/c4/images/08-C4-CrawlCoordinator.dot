@@ -1,0 +1,30 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad="0.35", nodesep="0.4", ranksep="0.65", splines=polyline, fontname="DejaVu Sans", fontsize=22, labelloc=t, label="C4 | Crawl Coordinator — Code Structure"];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.12", color="#708398"];
+edge [fontname="DejaVu Sans", fontsize=9, color="#526477", arrowsize=.7];
+root [label="CrawlCoordinator\n+ ExecuteAsync(job, ct)", fillcolor="#dcebf7", fontcolor="#20384c"];
+i0 [label="<<interface>>\nIUrlSecurityValidator\n+ ValidateAsync(url)", fillcolor="#e8e4f6", fontcolor="#20384c"];
+c0 [label="UrlSecurityValidator", fillcolor="#dcebf7", fontcolor="#20384c"];
+i1 [label="<<interface>>\nIRobotsPolicy\n+ IsAllowedAsync(url)", fillcolor="#e8e4f6", fontcolor="#20384c"];
+c1 [label="RobotsPolicy", fillcolor="#dcebf7", fontcolor="#20384c"];
+i2 [label="<<interface>>\nIDomainRateLimiter\n+ AcquireAsync(domain, ct)", fillcolor="#e8e4f6", fontcolor="#20384c"];
+c2 [label="DistributedDomainRateLimiter", fillcolor="#dcebf7", fontcolor="#20384c"];
+i3 [label="<<interface>>\nIHttpPageFetcher\n+ FetchAsync(destination, ct)", fillcolor="#e8e4f6", fontcolor="#20384c"];
+c3 [label="SecureHttpPageFetcher", fillcolor="#dcebf7", fontcolor="#20384c"];
+i4 [label="<<interface>>\nIRawDocumentStore\n+ SaveAsync(page)", fillcolor="#e8e4f6", fontcolor="#20384c"];
+c4 [label="ObjectStorageRepository", fillcolor="#dcebf7", fontcolor="#20384c"];
+i5 [label="<<interface>>\nICrawlStateRepository\n+ CompleteWithOutboxAsync", fillcolor="#e8e4f6", fontcolor="#20384c"];
+c5 [label="PostgresCrawlStateRepository", fillcolor="#dcebf7", fontcolor="#20384c"];
+root -> i0 [label="depends on"];
+c0 -> i0 [label="implements"];
+root -> i1 [label="depends on"];
+c1 -> i1 [label="implements"];
+root -> i2 [label="depends on"];
+c2 -> i2 [label="implements"];
+root -> i3 [label="depends on"];
+c3 -> i3 [label="implements"];
+root -> i4 [label="depends on"];
+c4 -> i4 [label="implements"];
+root -> i5 [label="depends on"];
+c5 -> i5 [label="implements"];
+}

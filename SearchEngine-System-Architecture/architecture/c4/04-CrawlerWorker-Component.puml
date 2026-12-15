@@ -1,0 +1,36 @@
+@startuml
+title 04-CrawlerWorker-Component
+!include <C4/C4_Component>
+ContainerQueue(kafka, "Kafka", "Kafka")
+ContainerDb(pg, "PostgreSQL", "PostgreSQL")
+ContainerDb(storage, "Object Storage", "Object Storage")
+System_Ext(web, "Public Websites")
+Container_Boundary(boundary, "Crawler Worker Container") {
+Component(consumer, "Job Consumer", "C#")
+Component(coord, "Crawl Coordinator", "C#")
+Component(guard, "URL Security Validator", "C#")
+Component(robots, "Robots Policy Checker", "C#")
+Component(limit, "Domain Rate Limiter", "C#")
+Component(fetch, "HTTP Fetcher", "C#")
+Component(repo, "Document Repository", "C#")
+Component(state, "State and Outbox", "C#")
+Component(pub, "Outbox Publisher", "C#")
+}
+Rel(consumer, kafka, "Consume")
+Rel(consumer, coord, "Execute")
+Rel(coord, guard, "Validate")
+Rel(coord, robots, "Check")
+Rel(coord, limit, "Permit")
+Rel(coord, fetch, "Fetch")
+Rel(coord, repo, "Store")
+Rel(coord, state, "Commit")
+Rel(robots, fetch, "robots.txt")
+Rel(fetch, guard, "Revalidate")
+Rel(fetch, web, "HTTP(S)")
+Rel(limit, pg, "Distributed permit")
+Rel(repo, storage, "Write")
+Rel(state, pg, "Transaction")
+Rel(pub, pg, "Read outbox")
+Rel(pub, kafka, "Publish")
+SHOW_LEGEND()
+@enduml

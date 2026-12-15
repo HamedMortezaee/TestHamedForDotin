@@ -1,0 +1,27 @@
+@startuml
+title 11-Crawling-Dynamic
+participant Scheduler
+database PostgreSQL as DB
+queue Kafka
+participant Crawler
+participant Website
+database "Object Storage" as Storage
+participant Processor
+participant Indexer
+database OpenSearch
+Scheduler -> DB : atomic claim + outbox
+Scheduler -> Kafka : relay CrawlRequested
+Kafka -> Crawler : job
+Crawler -> Website : secure fetch / robots policy
+Crawler -> Storage : raw content
+Crawler -> DB : state + outbox
+Crawler -> Kafka : relay PageFetched
+Kafka -> Processor : event
+Processor -> Storage : extract and store content
+Processor -> DB : version + outbox
+Processor -> Kafka : relay DocumentProcessed
+Kafka -> Indexer : event
+Indexer -> OpenSearch : versioned bulk write
+Indexer -> DB : confirm status
+Indexer -> Kafka : commit offset
+@enduml
