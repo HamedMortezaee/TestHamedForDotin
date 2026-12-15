@@ -760,6 +760,8 @@ Rel(standby, drbus, "Uses after failover")
 | [014 — Upload](adr/ADR-014-Upload.md) | API Upload / Direct Upload | Signed Multipart Upload | کاهش بار API؛ Sessionهای ناقص؛ Expiry و Cleanup |
 | [015 — Portability](adr/ADR-015-Portability.md) | Direct Install / OCI Containers | OCI + Kubernetes | حمل‌پذیری نسبی؛ پیچیدگی؛ IaC و Adapter |
 
+**نسخه تشریحی ADR:** [فهرست ۱۵ تصمیم](adr/README.md) | [قالب کامل ADR](adr/ADR-TEMPLATE.md) | [راهنمای جمله‌سازی آزمون](adr/ADR-WRITING-GUIDE.md). جدول بالا خلاصه است؛ برای تحلیل گزینه‌ها، Trade-off، ریسک و تست به فایل مستقل هر تصمیم مراجعه کنید.
+
 ### قالب قابل استفاده مجدد ADR
 
 ```markdown

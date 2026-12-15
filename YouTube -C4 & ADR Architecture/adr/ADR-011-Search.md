@@ -1,17 +1,81 @@
-# ADR-011 — Search
+# ADR-011 — Search — موتور جست‌وجو
 
-**Status:** Accepted (exercise)
+**Status:** Accepted (exercise) — تصمیم پیشنهادی در طراحی فرضی، نه تصمیم اعتبارسنجی‌شده در Production.
 
-## Context & Alternatives
+[فهرست تصمیمات](README.md) · [مستند اصلی](../README.md#7-adr)
 
-SQL Search / Search Engine
+## ۱. Context — زمینه و مسئله
 
-## Decision
+کاربران باید ویدئوهای منتشرشده را بر اساس عنوان و متن جست‌وجو کنند. Queryهای متنی و رتبه‌بندی با تراکنش‌های Video تفاوت دارند. ایندکس ممکن است پس از خصوصی شدن یا حذف ویدئو به‌روز نباشد.
 
-OpenSearch
+## ۲. Decision Drivers — عوامل تصمیم‌گیری
 
-## Consequences & Mitigation
+Search relevance، Latency، استقلال بار خواندن و Privacy.
 
-جست‌وجوی بهتر؛ Index Lag؛ Reconciliation و کنترل Visibility
+## ۳. Considered Alternatives — تحلیل گزینه‌ها
 
-[Back to guide](../README.md#7-adr)
+| گزینه | مزایا | معایب و محدودیت‌ها |
+|---|---|---|
+| SQL Full-Text | زیرساخت کمتر و داده تازه‌تر | قابلیت رتبه‌بندی و ظرفیت مستقل محدودتر بسته به بار |
+| OpenSearch | ایندکس معکوس، تحلیل متن و رتبه‌بندی قابل تنظیم | هزینه Cluster و همگرایی با تأخیر |
+| External Search SaaS | مدیریت عملیاتی کمتر | هزینه، وابستگی و انتقال داده به طرف ثالث |
+
+## ۴. Decision — تصمیم نهایی
+
+OpenSearch به‌عنوان Read Model؛ Search Service رویدادهای انتشار، تغییر و حذف را مصرف کند و فقط محتوای عمومی واجد شرایط را ایندکس کند.
+
+## ۵. Decision Rationale — دلیل انتخاب و رد گزینه‌ها
+
+جدا کردن Search از Database تراکنشی باعث می‌شود Query متنی روی مسیر مدیریت Video اثر مستقیم نگذارد. برای جلوگیری از افشای Metadata قدیمی، نتیجه حساس قبل از نمایش با وضعیت معتبر بررسی یا تا تأیید حذف شود؛ کنترل Playback نیز مستقل باقی می‌ماند.
+
+## ۶. Consequences — پیامدهای تصمیم
+
+### Positive Consequences
+
+رتبه‌بندی بهتر، Scale مستقل و امکان بازسازی ایندکس از داده مرجع.
+
+### Negative Consequences & Trade-offs
+
+Index lag، هزینه نگهداری و احتمال نمایش نتیجه قدیمی.
+
+## ۷. Risks & Mitigation — ریسک و راهکار کاهش آن
+
+| ریسک | راهکار پیشنهادی |
+|---|---|
+| رویداد قدیمی | Version check و Tombstone برای حذف |
+| Index drift | Reconciliation و بازسازی با Alias swap |
+| خرابی Search | نمایش آرشیو محدود یا محتوای عمومی جایگزین؛ عدم توقف Playback |
+
+## ۸. Validation Strategy — اعتبارسنجی
+
+معیارهای زیر اهداف پیشنهادی‌اند؛ تست اجرایی انجام نشده است.
+
+| سناریوی تست | معیار پذیرش |
+|---|---|
+| Relevance | مجموعه Queryهای نمونه و معیار رتبه‌بندی مورد توافق ارزیابی شود |
+| Privacy | ویدئوی خصوصی یا حذف‌شده در نتیجه قابل مشاهده نباشد |
+| Recovery | ایندکس در هدف ۱۲۰ دقیقه تحت حجم فرضی بازسازی شود |
+
+## ۹. Related C4 Views & ADRs — ارتباط با معماری
+
+- [02-Container](../diagrams/02-Container.svg)
+
+- [ADR-006 — Data Ownership — مالکیت مستقل داده](ADR-006-Data-Ownership.md)
+- [ADR-007 — Security — احراز هویت و مجوز دسترسی](ADR-007-Security.md)
+- [ADR-008 — Reliability — Outbox و Idempotency](ADR-008-Reliability.md)
+- [ADR-010 — Caching — کش توزیع‌شده](ADR-010-Caching.md)
+- [ADR-013 — Privacy — چرخه عمر داده](ADR-013-Privacy.md)
+
+## ۱۰. Review Triggers — شرایط بازنگری تصمیم
+
+اگر نیاز جست‌وجو ساده و حجم کم باشد، PostgreSQL Full-Text با هزینه کمتر بازبینی شود.
+
+## ۱۱. Exam Writing — نمونه جمله‌سازی در آزمون
+
+> جست‌وجو را به یک مدل خواندن مستقل منتقل می‌کنیم تا بار متنی از تراکنش‌های اصلی جدا شود؛ در مقابل باید تأخیر همگرایی و Visibility را کنترل کنیم.
+
+**نمونه بیان شفاهی دلیل تصمیم:** جدا کردن Search از Database تراکنشی باعث می‌شود Query متنی روی مسیر مدیریت Video اثر مستقیم نگذارد. برای جلوگیری از افشای Metadata قدیمی، نتیجه حساس قبل از نمایش با وضعیت معتبر بررسی یا تا تأیید حذف شود؛ کنترل Playback نیز مستقل باقی می‌ماند.
+
+**نمونه بیان هزینه پذیرفته‌شده:** Index lag، هزینه نگهداری و احتمال نمایش نتیجه قدیمی.
+
+**نمونه دفاع از تصمیم با تست:** درستی تصمیم را با سناریوی «Relevance» بررسی می‌کنیم؛ معیار پذیرش این است که مجموعه Queryهای نمونه و معیار رتبه‌بندی مورد توافق ارزیابی شود.

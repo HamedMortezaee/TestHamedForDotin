@@ -1,17 +1,83 @@
-# ADR-013 — Privacy
+# ADR-013 — Privacy — چرخه عمر داده
 
-**Status:** Accepted (exercise)
+**Status:** Accepted (exercise) — تصمیم پیشنهادی در طراحی فرضی، نه تصمیم اعتبارسنجی‌شده در Production.
 
-## Context & Alternatives
+[فهرست تصمیمات](README.md) · [مستند اصلی](../README.md#7-adr)
 
-نگهداری دائمی / Retention
+## ۱. Context — زمینه و مسئله
 
-## Decision
+تاریخچه تماشا، ایمیل، IP و محتوای خصوصی ممکن است اطلاعات حساس باشند. حتی دسترسی مجاز به داده به معنی مجاز بودن استفاده برای هر هدف نیست. حذف حساب باید در داده‌های اصلی و مشتق‌شده اعمال شود.
 
-Data Minimization + Deletion Workflow
+## ۲. Decision Drivers — عوامل تصمیم‌گیری
 
-## Consequences & Mitigation
+Data Minimization، Purpose Limitation، کنترل دسترسی، Retention و قابلیت ممیزی.
 
-Privacy بهتر؛ حذف توزیع‌شده؛ ثبت وضعیت و سیاست Backup
+## ۳. Considered Alternatives — تحلیل گزینه‌ها
 
-[Back to guide](../README.md#7-adr)
+| گزینه | مزایا | معایب و محدودیت‌ها |
+|---|---|---|
+| Indefinite Retention | تحلیل تاریخی بیشتر و حذف ساده‌تر از نظر عملیات | ریسک افشا و انباشت داده غیرضروری |
+| Manual Deletion | شروع ساده | احتمال جا افتادن داده در سرویس‌ها و عدم قابلیت پیگیری |
+| Policy-driven Lifecycle | حذف و نگهداری کنترل‌شده و قابل ممیزی | نیاز به هماهنگی سرویس‌ها و Backup |
+
+## ۴. Decision — تصمیم نهایی
+
+جمع‌آوری حداقل داده لازم، سیاست نگهداری بر اساس نوع داده، و Workflow حذف حساب با وضعیت قابل پیگیری و حذف/ناشناس‌سازی در سرویس‌های مالک و مدل‌های مشتق‌شده.
+
+## ۵. Decision Rationale — دلیل انتخاب و رد گزینه‌ها
+
+Security دسترسی را کنترل می‌کند؛ Privacy هدف و مدت استفاده را محدود می‌کند. حذف از Database اصلی کافی نیست؛ Search، Recommendation، Cache، Object Storage و Backup نیز باید در برنامه حذف پوشش داده شوند.
+
+## ۶. Consequences — پیامدهای تصمیم
+
+### Positive Consequences
+
+کاهش سطح افشا و امکان پاسخ‌گویی به درخواست حذف و ممیزی.
+
+### Negative Consequences & Trade-offs
+
+کاهش داده تحلیلی، پیچیدگی حذف توزیع‌شده و محدودیت حذف فوری از Backupهای غیرقابل تغییر.
+
+## ۷. Risks & Mitigation — ریسک و راهکار کاهش آن
+
+| ریسک | راهکار پیشنهادی |
+|---|---|
+| حذف ناقص | ثبت وضعیت هر سرویس، Retry و Reconciliation؛ نیاز به قرارداد AccountDeleted |
+| بازگشت داده پس از Restore | اعمال مجدد Tombstoneهای حذف پیش از دسترسی کاربران |
+| نگهداری ناخواسته در Log | Redaction و Retention متناسب؛ استثناهای قانونی با سیاست مصوب |
+
+## ۸. Validation Strategy — اعتبارسنجی
+
+معیارهای زیر اهداف پیشنهادی‌اند؛ تست اجرایی انجام نشده است.
+
+| سناریوی تست | معیار پذیرش |
+|---|---|
+| Deletion | هدف فرضی حذف داده فعال حساب طی ۲۴ ساعت و گزارش موارد باقی‌مانده |
+| Authorization | Watch History فقط برای مالک و پردازش دارای مجوز قابل دسترسی باشد |
+| Restore | داده حذف‌شده پس از Restore دوباره در دسترس قرار نگیرد |
+
+## ۹. Related C4 Views & ADRs — ارتباط با معماری
+
+- [02-Container](../diagrams/02-Container.svg)
+- [07-VideoLifecycle](../diagrams/07-VideoLifecycle.svg)
+
+- [ADR-002 — Media Storage — ذخیره‌سازی فایل](ADR-002-Media-Storage.md)
+- [ADR-003 — Delivery — توزیع ویدئو با CDN](ADR-003-Delivery.md)
+- [ADR-007 — Security — احراز هویت و مجوز دسترسی](ADR-007-Security.md)
+- [ADR-008 — Reliability — Outbox و Idempotency](ADR-008-Reliability.md)
+- [ADR-011 — Search — موتور جست‌وجو](ADR-011-Search.md)
+- [ADR-012 — Observability — مشاهده‌پذیری](ADR-012-Observability.md)
+
+## ۱۰. Review Triggers — شرایط بازنگری تصمیم
+
+سیاست نگهداری با نوع داده، نیاز کسب‌وکار و الزامات حقوقی محل اجرا بازبینی شود؛ اعداد این تمرین الزام قانونی نیستند.
+
+## ۱۱. Exam Writing — نمونه جمله‌سازی در آزمون
+
+> برای حفاظت از حریم خصوصی فقط کنترل دسترسی کافی نیست؛ باید هدف جمع‌آوری، مدت نگهداری و حذف داده در تمام مسیرهای مشتق‌شده تعریف شود.
+
+**نمونه بیان شفاهی دلیل تصمیم:** Security دسترسی را کنترل می‌کند؛ Privacy هدف و مدت استفاده را محدود می‌کند. حذف از Database اصلی کافی نیست؛ Search، Recommendation، Cache، Object Storage و Backup نیز باید در برنامه حذف پوشش داده شوند.
+
+**نمونه بیان هزینه پذیرفته‌شده:** کاهش داده تحلیلی، پیچیدگی حذف توزیع‌شده و محدودیت حذف فوری از Backupهای غیرقابل تغییر.
+
+**نمونه دفاع از تصمیم با تست:** درستی تصمیم را با سناریوی «Deletion» بررسی می‌کنیم؛ معیار پذیرش این است که هدف فرضی حذف داده فعال حساب طی ۲۴ ساعت و گزارش موارد باقی‌مانده.

@@ -1,17 +1,82 @@
-# ADR-002 — Media Storage
+# ADR-002 — Media Storage — ذخیره‌سازی فایل
 
-**Status:** Accepted (exercise)
+**Status:** Accepted (exercise) — تصمیم پیشنهادی در طراحی فرضی، نه تصمیم اعتبارسنجی‌شده در Production.
 
-## Context & Alternatives
+[فهرست تصمیمات](README.md) · [مستند اصلی](../README.md#7-adr)
 
-حجم زیاد؛ BLOB / Local Disk / Object Storage
+## ۱. Context — زمینه و مسئله
 
-## Decision
+با ۵ هزار ویدئوی ۲۰۰ MB در روز، حجم خام روزانه حدود ۱ TB و سالانه ۳۶۵ TB است؛ نسخه‌های تبدیل‌شده و Replication جداگانه هزینه دارند. Metadata مانند عنوان و وضعیت انتشار کوچک و تراکنشی است، اما فایل ویدئو بزرگ و عمدتاً به‌صورت جریان خوانده می‌شود.
 
-Private Object Storage + PostgreSQL Metadata
+## ۲. Decision Drivers — عوامل تصمیم‌گیری
 
-## Consequences & Mitigation
+Durability، ظرفیت ذخیره‌سازی، هزینه، امنیت فایل و استقلال Metadata از Media.
 
-ظرفیت بالا؛ عدم تراکنش مشترک؛ Checksum و Reconciliation
+## ۳. Considered Alternatives — تحلیل گزینه‌ها
 
-[Back to guide](../README.md#7-adr)
+| گزینه | مزایا | معایب و محدودیت‌ها |
+|---|---|---|
+| Database BLOB | یکپارچگی تراکنشی ساده‌تر در برخی سناریوها | افزایش حجم Backup و فشار I/O بر Database تراکنشی |
+| Local / Shared File System | دسترسی فایل ساده و ابزارهای رایج | مدیریت ظرفیت، اشتراک و Failover دشوارتر در چند Node |
+| Object Storage | API مناسب فایل بزرگ، Multipart و Lifecycle | عدم تراکنش مشترک با SQL و وابستگی شبکه |
+
+## ۴. Decision — تصمیم نهایی
+
+فایل اصلی، Thumbnail، Manifest و Segment در Object Storage خصوصی سازگار با S3؛ Metadata و کلید Object در PostgreSQL سرویس Video.
+
+## ۵. Decision Rationale — دلیل انتخاب و رد گزینه‌ها
+
+نیاز به ذخیره انبوه و خواندن فایل از CDN با Object Storage تناسب دارد. Database برای قوانین انتشار و مالکیت مرجع باقی می‌ماند. ذخیره فایل در SQL ذاتاً غیرممکن نیست، اما با این ظرفیت بار نگهداری و بازیابی آن نامتناسب است.
+
+## ۶. Consequences — پیامدهای تصمیم
+
+### Positive Consequences
+
+افزایش ظرفیت مستقل، امکان سیاست نگهداری و حذف، کاهش حجم Backup تراکنشی و دسترسی مستقیم کنترل‌شده.
+
+### Negative Consequences & Trade-offs
+
+هماهنگی وضعیت SQL و Object به تراکنش توزیع‌شده تبدیل نمی‌شود؛ فایل یتیم یا Metadata بدون فایل ممکن است ایجاد شود. هزینه Egress و درخواست باید سنجیده شود.
+
+## ۷. Risks & Mitigation — ریسک و راهکار کاهش آن
+
+| ریسک | راهکار پیشنهادی |
+|---|---|
+| فایل ناقص یا خراب | کنترل اندازه و Checksum معتبر پیش از تغییر وضعیت Uploaded |
+| Object یتیم | Reconciliation دوره‌ای با مهلت امن و پاک‌سازی Uploadهای منقضی |
+| افشای فایل | Bucket خصوصی، مجوز حداقلی و TLS |
+
+## ۸. Validation Strategy — اعتبارسنجی
+
+معیارهای زیر اهداف پیشنهادی‌اند؛ تست اجرایی انجام نشده است.
+
+| سناریوی تست | معیار پذیرش |
+|---|---|
+| Upload ناقص | ویدئو منتشر نشود و فایل موقت طبق سیاست حذف گردد |
+| بازیابی | Metadata و Object با اهداف RPO/RTO هماهنگ بازیابی شوند |
+| دسترسی مستقیم | درخواست بدون مجوز به Origin رد شود |
+
+## ۹. Related C4 Views & ADRs — ارتباط با معماری
+
+- [02-Container](../diagrams/02-Container.svg)
+- [03-VideoService-Component](../diagrams/03-VideoService-Component.svg)
+
+- [ADR-003 — Delivery — توزیع ویدئو با CDN](ADR-003-Delivery.md)
+- [ADR-004 — Processing — پردازش غیرهمزمان](ADR-004-Processing.md)
+- [ADR-006 — Data Ownership — مالکیت مستقل داده](ADR-006-Data-Ownership.md)
+- [ADR-013 — Privacy — چرخه عمر داده](ADR-013-Privacy.md)
+- [ADR-014 — Upload — بارگذاری مستقیم و قابل ادامه](ADR-014-Upload.md)
+
+## ۱۰. Review Triggers — شرایط بازنگری تصمیم
+
+اگر حجم فایل کم و نیاز تراکنشی یکپارچه غالب باشد، BLOB دوباره ارزیابی شود؛ هزینه Storage و Egress نیز دوره‌ای بررسی شود.
+
+## ۱۱. Exam Writing — نمونه جمله‌سازی در آزمون
+
+> از آنجا که ماهیت داده ویدئو با داده تراکنشی متفاوت است، فایل و Metadata را جدا می‌کنیم؛ هزینه این تصمیم، نیاز به سازوکار تطبیق و پاک‌سازی داده‌های ناسازگار است.
+
+**نمونه بیان شفاهی دلیل تصمیم:** نیاز به ذخیره انبوه و خواندن فایل از CDN با Object Storage تناسب دارد. Database برای قوانین انتشار و مالکیت مرجع باقی می‌ماند. ذخیره فایل در SQL ذاتاً غیرممکن نیست، اما با این ظرفیت بار نگهداری و بازیابی آن نامتناسب است.
+
+**نمونه بیان هزینه پذیرفته‌شده:** هماهنگی وضعیت SQL و Object به تراکنش توزیع‌شده تبدیل نمی‌شود؛ فایل یتیم یا Metadata بدون فایل ممکن است ایجاد شود. هزینه Egress و درخواست باید سنجیده شود.
+
+**نمونه دفاع از تصمیم با تست:** درستی تصمیم را با سناریوی «Upload ناقص» بررسی می‌کنیم؛ معیار پذیرش این است که ویدئو منتشر نشود و فایل موقت طبق سیاست حذف گردد.
