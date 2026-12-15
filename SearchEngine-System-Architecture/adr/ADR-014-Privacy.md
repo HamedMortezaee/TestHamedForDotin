@@ -1,15 +1,55 @@
-# ADR-014 — Privacy
+# ADR-014 — Privacy — حریم خصوصی داده
 
-Status: Accepted (proposed design)
+**Status:** Accepted (proposed design; not production-validated)
 
-## Context and alternatives
-Queries may contain personal data; full logging vs minimization
+## ۱. Context — زمینه و مسئله
 
-## Decision
-No raw query logging by default; retention and deletion controls
+عبارت جست‌وجو و صفحات عمومی ممکن است داده شخصی داشته باشند. ثبت همه Queryها یا نگهداری نامحدود محتوا سطح ریسک را افزایش می‌دهد.
 
-## Consequences and mitigation
-Less analytics detail; aggregate metrics
+**Architecture Drivers:** NFR-06؛ [نیازمندی‌ها](../requirements/NonFunctionalRequirements.md).
 
-## Validation
-See [Test Strategy](../testing/TestStrategy.md).
+## ۲. Alternatives — گزینه‌های قابل بررسی
+
+| گزینه | مزیت | محدودیت |
+|---|---|---|
+| Full logging | تحلیل جزئی | ریسک افشا و نگهداری |
+| No telemetry | حداقل داده | دید عملیاتی کم |
+| Data minimization | تعادل عملیات و حریم خصوصی | تحلیل رفتاری محدود |
+
+## ۳. Decision & Rationale — تصمیم و استدلال
+
+جست‌وجوی عمومی بدون جمع‌آوری هویت غیرضروری انجام می‌شود؛ ثبت Query خام به‌صورت پیش‌فرض ممنوع و داده عملیاتی تجمیع می‌شود. سیاست حذف، Retention و دسترسی برای همه مخازن تعریف می‌شود.
+
+## ۴. Consequences — پیامدهای تصمیم
+
+**Positive:** کاهش ریسک افشا و حجم داده حساس.
+
+**Negative / Trade-off:** تحلیل رفتار و بازتولید بعضی خطاها محدود می‌شود؛ حذف از Backup فوری نیست.
+
+## ۵. Mitigation — کنترل ریسک
+
+Redaction در Gateway و Trace، محدودیت Cache، دسترسی حداقلی و Tombstone حذف؛ هنگام Restore حذف‌ها پیش از سرویس‌دهی اعمال شوند. مدت نگهداری با مالک داده تعیین شود.
+
+## ۶. Validation — اثبات تصمیم
+
+Query آزمایشی دارای داده حساس را در Log، Trace و Cache جست‌وجو می‌کنیم؛ حذف سند و Restore نیز آزموده می‌شوند.
+
+## ۷. Reconsideration — شرایط بازنگری
+
+در صورت نیاز به شخصی‌سازی یا تحلیل جزئی، مبنای مجاز پردازش و سیاست نگهداری باید پیش از تغییر بررسی شوند.
+
+## ۸. نمونه جمله‌سازی در آزمون
+
+**بیان مسئله:** «عبارت جست‌وجو و صفحات عمومی ممکن است داده شخصی داشته باشند. ثبت همه Queryها یا نگهداری نامحدود محتوا سطح ریسک را افزایش می‌دهد.»
+
+**بیان تصمیم و دلیل:** «جست‌وجوی عمومی بدون جمع‌آوری هویت غیرضروری انجام می‌شود؛ ثبت Query خام به‌صورت پیش‌فرض ممنوع و داده عملیاتی تجمیع می‌شود. سیاست حذف، Retention و دسترسی برای همه مخازن تعریف می‌شود.»
+
+**دفاع از Trade-off:** «در ازای مزایای این تصمیم (کاهش ریسک افشا و حجم داده حساس.) محدودیت‌های زیر را می‌پذیریم: تحلیل رفتار و بازتولید بعضی خطاها محدود می‌شود؛ حذف از Backup فوری نیست. برای کنترل آن، Redaction در Gateway و Trace، محدودیت Cache، دسترسی حداقلی و Tombstone حذف؛ هنگام Restore حذف‌ها پیش از سرویس‌دهی اعمال شوند. مدت نگهداری با مالک داده تعیین شود.»
+
+**معیار دفاع از تصمیم:** «Query آزمایشی دارای داده حساس را در Log، Trace و Cache جست‌وجو می‌کنیم؛ حذف سند و Restore نیز آزموده می‌شوند.»
+
+## منابع داخلی
+
+- [Architecture Overview](../architecture/ArchitectureOverview.md)
+- [Test Strategy](../testing/TestStrategy.md)
+- [Risk Analysis](../risks/RiskAnalysis.md)

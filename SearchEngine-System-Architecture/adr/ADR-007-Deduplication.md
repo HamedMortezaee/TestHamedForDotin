@@ -1,15 +1,55 @@
-# ADR-007 — Deduplication
+# ADR-007 — Deduplication — تشخیص محتوای تکراری
 
-Status: Accepted (proposed design)
+**Status:** Accepted (proposed design; not production-validated)
 
-## Context and alternatives
-URL و محتوا تکراری؛ URL only، Hash، Similarity
+## ۱. Context — زمینه و مسئله
 
-## Decision and rationale
-Canonical URL + SHA-256 + Near-duplicate
+یک صفحه ممکن است از URLهای مختلف کشف شود؛ همچنین دو صفحه با متن تقریباً یکسان می‌توانند کیفیت نتایج را کاهش دهند.
 
-## Consequences and mitigation
-False positive؛ آستانه و ارزیابی، نگهداری نگاشت
+**Architecture Drivers:** NFR-01, NFR-02, NFR-07؛ [نیازمندی‌ها](../requirements/NonFunctionalRequirements.md).
 
-## Validation
-See [Test Strategy](../testing/TestStrategy.md).
+## ۲. Alternatives — گزینه‌های قابل بررسی
+
+| گزینه | مزیت | محدودیت |
+|---|---|---|
+| URL only | کم‌هزینه | تکرار محتوا در آدرس متفاوت |
+| SHA-256 | تشخیص تکرار دقیق | عدم تشخیص تغییر کوچک |
+| SimHash/MinHash | تشخیص شباهت | احتمال خطای طبقه‌بندی |
+
+## ۳. Decision & Rationale — تصمیم و استدلال
+
+Canonicalization محافظه‌کارانه URL، Hash محتوای نرمال‌شده و Near-Duplicate Detection در Processor ترکیب می‌شوند. نگاشت URLهای مشابه به سند نماینده حفظ می‌شود.
+
+## ۴. Consequences — پیامدهای تصمیم
+
+**Positive:** کاهش پردازش و نتایج تکراری و مصرف شاخص.
+
+**Negative / Trade-off:** ممکن است صفحات متفاوت به اشتباه یکی تلقی شوند؛ هزینه مقایسه شباهت.
+
+## ۵. Mitigation — کنترل ریسک
+
+حذف نکردن پارامتر معنایی URL بدون شواهد، Unique Constraint برای URL، آستانه شباهت ارزیابی‌شده و امکان بازپردازش.
+
+## ۶. Validation — اثبات تصمیم
+
+مجموعه صفحات یکسان، مشابه و متفاوت را بررسی کرده و Precision/Recall تشخیص تکرار را اندازه می‌گیریم.
+
+## ۷. Reconsideration — شرایط بازنگری
+
+اگر خطای ادغام بالا باشد، Near-Duplicate صرفاً برای کاهش رتبه استفاده می‌شود.
+
+## ۸. نمونه جمله‌سازی در آزمون
+
+**بیان مسئله:** «یک صفحه ممکن است از URLهای مختلف کشف شود؛ همچنین دو صفحه با متن تقریباً یکسان می‌توانند کیفیت نتایج را کاهش دهند.»
+
+**بیان تصمیم و دلیل:** «Canonicalization محافظه‌کارانه URL، Hash محتوای نرمال‌شده و Near-Duplicate Detection در Processor ترکیب می‌شوند. نگاشت URLهای مشابه به سند نماینده حفظ می‌شود.»
+
+**دفاع از Trade-off:** «در ازای مزایای این تصمیم (کاهش پردازش و نتایج تکراری و مصرف شاخص.) محدودیت‌های زیر را می‌پذیریم: ممکن است صفحات متفاوت به اشتباه یکی تلقی شوند؛ هزینه مقایسه شباهت. برای کنترل آن، حذف نکردن پارامتر معنایی URL بدون شواهد، Unique Constraint برای URL، آستانه شباهت ارزیابی‌شده و امکان بازپردازش.»
+
+**معیار دفاع از تصمیم:** «مجموعه صفحات یکسان، مشابه و متفاوت را بررسی کرده و Precision/Recall تشخیص تکرار را اندازه می‌گیریم.»
+
+## منابع داخلی
+
+- [Architecture Overview](../architecture/ArchitectureOverview.md)
+- [Test Strategy](../testing/TestStrategy.md)
+- [Risk Analysis](../risks/RiskAnalysis.md)

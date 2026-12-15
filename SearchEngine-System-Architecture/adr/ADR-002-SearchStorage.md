@@ -1,15 +1,56 @@
-# ADR-002 — SearchStorage
+# ADR-002 — SearchStorage — موتور ذخیره و جست‌وجوی شاخص
 
-Status: Accepted (proposed design)
+**Status:** Accepted (proposed design; not production-validated)
 
-## Context and alternatives
-Full-text در 100M سند؛ PostgreSQL FTS، Elasticsearch، Custom
+## ۱. Context — زمینه و مسئله
 
-## Decision and rationale
-OpenSearch؛ Inverted Index و Sharding
+جست‌وجوی تمام‌متن روی ۱۰۰ میلیون سند به رتبه‌بندی، تحلیل زبان و مقیاس‌دهی نیاز دارد. خواندن همه سندها برای هر درخواست با بودجه زمانی سازگار نیست.
 
-## Consequences and mitigation
-هزینه Cluster؛ Benchmark و Snapshot
+**Architecture Drivers:** NFR-01, NFR-02, NFR-10؛ [نیازمندی‌ها](../requirements/NonFunctionalRequirements.md).
 
-## Validation
-See [Test Strategy](../testing/TestStrategy.md).
+## ۲. Alternatives — گزینه‌های قابل بررسی
+
+| گزینه | مزیت | محدودیت |
+|---|---|---|
+| PostgreSQL FTS | زیرساخت کمتر و تراکنش محلی | نیاز به اثبات ظرفیت جست‌وجوی توزیع‌شده |
+| OpenSearch | شاخص معکوس، Shard و Replica | مدیریت Cluster و مصرف منابع |
+| Elasticsearch | قابلیت‌های مشابه | نیاز به مقایسه هزینه و شرایط مجوز |
+| موتور اختصاصی | کنترل الگوریتم | هزینه توسعه و نگهداری زیاد |
+
+## ۳. Decision & Rationale — تصمیم و استدلال
+
+OpenSearch به عنوان شاخص مشتق‌شده انتخاب می‌شود؛ PostgreSQL همچنان مرجع Metadata است. انتخاب بر مبنای قابلیت جست‌وجوی تمام‌متن، Analyzer و توزیع بار است، نه ادعای سریع‌تر بودن بدون Benchmark.
+
+## ۴. Consequences — پیامدهای تصمیم
+
+**Positive:** امکان بازیابی Top-K، تحلیل متن و افزایش ظرفیت شاخص.
+
+**Negative / Trade-off:** تأخیر همگام‌سازی، هزینه حافظه و دیسک، و نیاز به دانش عملیاتی.
+
+## ۵. Mitigation — کنترل ریسک
+
+اندازه Shard و Replica با Benchmark تعیین می‌شود؛ Snapshot، کنترل نسخه و بازسازی شاخص از داده مرجع پیش‌بینی می‌شود.
+
+## ۶. Validation — اثبات تصمیم
+
+با مجموعه داده نماینده و بار ۵۰۰۰ QPS، P95 و کیفیت نتایج و رفتار خرابی Node را اندازه می‌گیریم.
+
+## ۷. Reconsideration — شرایط بازنگری
+
+در مقیاس کوچک یا اگر FTS رابطه‌ای اهداف را با هزینه کمتر برآورده کند، انتخاب بازبینی می‌شود.
+
+## ۸. نمونه جمله‌سازی در آزمون
+
+**بیان مسئله:** «جست‌وجوی تمام‌متن روی ۱۰۰ میلیون سند به رتبه‌بندی، تحلیل زبان و مقیاس‌دهی نیاز دارد. خواندن همه سندها برای هر درخواست با بودجه زمانی سازگار نیست.»
+
+**بیان تصمیم و دلیل:** «OpenSearch به عنوان شاخص مشتق‌شده انتخاب می‌شود؛ PostgreSQL همچنان مرجع Metadata است. انتخاب بر مبنای قابلیت جست‌وجوی تمام‌متن، Analyzer و توزیع بار است، نه ادعای سریع‌تر بودن بدون Benchmark.»
+
+**دفاع از Trade-off:** «در ازای مزایای این تصمیم (امکان بازیابی Top-K، تحلیل متن و افزایش ظرفیت شاخص.) محدودیت‌های زیر را می‌پذیریم: تأخیر همگام‌سازی، هزینه حافظه و دیسک، و نیاز به دانش عملیاتی. برای کنترل آن، اندازه Shard و Replica با Benchmark تعیین می‌شود؛ Snapshot، کنترل نسخه و بازسازی شاخص از داده مرجع پیش‌بینی می‌شود.»
+
+**معیار دفاع از تصمیم:** «با مجموعه داده نماینده و بار ۵۰۰۰ QPS، P95 و کیفیت نتایج و رفتار خرابی Node را اندازه می‌گیریم.»
+
+## منابع داخلی
+
+- [Architecture Overview](../architecture/ArchitectureOverview.md)
+- [Test Strategy](../testing/TestStrategy.md)
+- [Risk Analysis](../risks/RiskAnalysis.md)

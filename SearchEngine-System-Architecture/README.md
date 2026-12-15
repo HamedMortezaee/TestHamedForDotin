@@ -21,6 +21,7 @@ Service-Based + Event-Driven + Pipes and Filters؛ جداسازی Read Path و W
 - [ArchitectureOverview](architecture/ArchitectureOverview.md)
 
 ### adr
+- [راهنمای جمله‌سازی و نگارش ADR در آزمون](adr/README.md)
 - [ADR-001-ArchitectureStyle](adr/ADR-001-ArchitectureStyle.md)
 - [ADR-002-SearchStorage](adr/ADR-002-SearchStorage.md)
 - [ADR-003-AsyncProcessing](adr/ADR-003-AsyncProcessing.md)

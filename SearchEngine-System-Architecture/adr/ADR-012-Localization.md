@@ -1,15 +1,55 @@
-# ADR-012 — Localization
+# ADR-012 — Localization — بومی‌سازی جست‌وجو
 
-Status: Accepted (proposed design)
+**Status:** Accepted (proposed design; not production-validated)
 
-## Context and alternatives
-فارسی/انگلیسی؛ Generic، Separate index
+## ۱. Context — زمینه و مسئله
 
-## Decision and rationale
-Language-specific fields/analyzers
+ترجمه UI برای جست‌وجوی فارسی کافی نیست؛ تفاوت ی/ي، ک/ك، نیم‌فاصله و متن چندزبانه بر بازیابی سند اثر دارد.
 
-## Consequences and mitigation
-Mapping پیچیده؛ fallback و تست چندزبانه
+**Architecture Drivers:** NFR-10, NFR-09؛ [نیازمندی‌ها](../requirements/NonFunctionalRequirements.md).
 
-## Validation
-See [Test Strategy](../testing/TestStrategy.md).
+## ۲. Alternatives — گزینه‌های قابل بررسی
+
+| گزینه | مزیت | محدودیت |
+|---|---|---|
+| Generic analyzer | سادگی | کیفیت محدود فارسی |
+| Language-specific fields | تحلیل متناسب زبان | Mapping پیچیده |
+| Separate indexes | تنظیم مستقل | Fan-out و مدیریت بیشتر |
+
+## ۳. Decision & Rationale — تصمیم و استدلال
+
+تشخیص زبان و فیلدهای Analyzer مخصوص فارسی و انگلیسی همراه فیلد عمومی Fallback انتخاب می‌شود. تحلیل Query و سند سازگار است؛ UI از RTL و LTR پشتیبانی می‌کند.
+
+## ۴. Consequences — پیامدهای تصمیم
+
+**Positive:** بهبود بازیابی متن و امکان افزودن زبان جدید.
+
+**Negative / Trade-off:** خطای تشخیص زبان و افزایش هزینه شاخص؛ نرمال‌سازی بیش از حد ممکن است معنی را تغییر دهد.
+
+## ۵. Mitigation — کنترل ریسک
+
+حفظ متن اصلی برای نمایش، تست نیم‌فاصله و متن ترکیبی، نسخه‌بندی Analyzer و Reindex.
+
+## ۶. Validation — اثبات تصمیم
+
+عبارت‌های فارسی با کاراکترهای متفاوت و متن ترکیبی را با نتایج مورد انتظار و آزمون دسترس‌پذیری UI ارزیابی می‌کنیم.
+
+## ۷. Reconsideration — شرایط بازنگری
+
+اگر تعداد زبان‌ها یا حجم فیلدها زیاد شود، شاخص جداگانه برای گروه زبان‌ها بررسی می‌شود.
+
+## ۸. نمونه جمله‌سازی در آزمون
+
+**بیان مسئله:** «ترجمه UI برای جست‌وجوی فارسی کافی نیست؛ تفاوت ی/ي، ک/ك، نیم‌فاصله و متن چندزبانه بر بازیابی سند اثر دارد.»
+
+**بیان تصمیم و دلیل:** «تشخیص زبان و فیلدهای Analyzer مخصوص فارسی و انگلیسی همراه فیلد عمومی Fallback انتخاب می‌شود. تحلیل Query و سند سازگار است؛ UI از RTL و LTR پشتیبانی می‌کند.»
+
+**دفاع از Trade-off:** «در ازای مزایای این تصمیم (بهبود بازیابی متن و امکان افزودن زبان جدید.) محدودیت‌های زیر را می‌پذیریم: خطای تشخیص زبان و افزایش هزینه شاخص؛ نرمال‌سازی بیش از حد ممکن است معنی را تغییر دهد. برای کنترل آن، حفظ متن اصلی برای نمایش، تست نیم‌فاصله و متن ترکیبی، نسخه‌بندی Analyzer و Reindex.»
+
+**معیار دفاع از تصمیم:** «عبارت‌های فارسی با کاراکترهای متفاوت و متن ترکیبی را با نتایج مورد انتظار و آزمون دسترس‌پذیری UI ارزیابی می‌کنیم.»
+
+## منابع داخلی
+
+- [Architecture Overview](../architecture/ArchitectureOverview.md)
+- [Test Strategy](../testing/TestStrategy.md)
+- [Risk Analysis](../risks/RiskAnalysis.md)

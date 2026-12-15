@@ -1,15 +1,56 @@
-# ADR-009 — Ranking
+# ADR-009 — Ranking — رتبه‌بندی نتایج
 
-Status: Accepted (proposed design)
+**Status:** Accepted (proposed design; not production-validated)
 
-## Context and alternatives
-کیفیت و زمان محدود؛ Keyword، Semantic، LTR
+## ۱. Context — زمینه و مسئله
 
-## Decision and rationale
-BM25 + Top-K rerank
+پیدا کردن سند به تنهایی کافی نیست؛ ترتیب نتایج باید مرتبط و در بودجه زمانی قابل محاسبه باشد. داده آموزشی رتبه‌بندی نیز در ابتدا مشخص نیست.
 
-## Consequences and mitigation
-درک معنایی محدود؛ ارزیابی و Ranking مستقل
+**Architecture Drivers:** NFR-01, NFR-09, NFR-10؛ [نیازمندی‌ها](../requirements/NonFunctionalRequirements.md).
 
-## Validation
-See [Test Strategy](../testing/TestStrategy.md).
+## ۲. Alternatives — گزینه‌های قابل بررسی
+
+| گزینه | مزیت | محدودیت |
+|---|---|---|
+| Keyword matching | ساده و قابل توضیح | کیفیت محدود |
+| BM25 | پایه آماری مناسب | درک معنایی محدود |
+| Semantic search | پوشش شباهت معنایی | هزینه مدل و شاخص |
+| Learning to Rank | امکان یادگیری کیفیت | نیاز به داده برچسب‌دار |
+
+## ۳. Decision & Rationale — تصمیم و استدلال
+
+BM25 برای Candidate Retrieval و Rerank سبک روی Top-K انتخاب می‌شود. وزن عنوان، کیفیت، تازگی و زبان قابل تنظیم است؛ سیگنال‌ها باید نرمال شوند.
+
+## ۴. Consequences — پیامدهای تصمیم
+
+**Positive:** شروع قابل توضیح و هزینه محدود؛ امکان تغییر مستقل Ranking.
+
+**Negative / Trade-off:** پوشش محدود مترادف و مفهوم؛ وزن نامناسب ممکن است کیفیت را کاهش دهد.
+
+## ۵. Mitigation — کنترل ریسک
+
+مجموعه Query ارزیابی‌شده، نسخه‌بندی تنظیمات Ranking و محدود کردن K بر اساس بودجه زمانی.
+
+## ۶. Validation — اثبات تصمیم
+
+NDCG@10، MRR و Recall@K را در کنار P95 روی داده فارسی و انگلیسی با Baseline مقایسه می‌کنیم.
+
+## ۷. Reconsideration — شرایط بازنگری
+
+اگر کیفیت معنایی کافی نباشد و بودجه اجازه دهد، Hybrid Search ارزیابی می‌شود.
+
+## ۸. نمونه جمله‌سازی در آزمون
+
+**بیان مسئله:** «پیدا کردن سند به تنهایی کافی نیست؛ ترتیب نتایج باید مرتبط و در بودجه زمانی قابل محاسبه باشد. داده آموزشی رتبه‌بندی نیز در ابتدا مشخص نیست.»
+
+**بیان تصمیم و دلیل:** «BM25 برای Candidate Retrieval و Rerank سبک روی Top-K انتخاب می‌شود. وزن عنوان، کیفیت، تازگی و زبان قابل تنظیم است؛ سیگنال‌ها باید نرمال شوند.»
+
+**دفاع از Trade-off:** «در ازای مزایای این تصمیم (شروع قابل توضیح و هزینه محدود؛ امکان تغییر مستقل Ranking.) محدودیت‌های زیر را می‌پذیریم: پوشش محدود مترادف و مفهوم؛ وزن نامناسب ممکن است کیفیت را کاهش دهد. برای کنترل آن، مجموعه Query ارزیابی‌شده، نسخه‌بندی تنظیمات Ranking و محدود کردن K بر اساس بودجه زمانی.»
+
+**معیار دفاع از تصمیم:** «NDCG@10، MRR و Recall@K را در کنار P95 روی داده فارسی و انگلیسی با Baseline مقایسه می‌کنیم.»
+
+## منابع داخلی
+
+- [Architecture Overview](../architecture/ArchitectureOverview.md)
+- [Test Strategy](../testing/TestStrategy.md)
+- [Risk Analysis](../risks/RiskAnalysis.md)
